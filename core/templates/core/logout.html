@@ -29,11 +29,13 @@
     <div class="logout-card">
       <h3 class="mb-3">Até logo! 👋</h3>
       <p class="mb-4">Você saiu da sua conta com sucesso.</p>
-      <a href="{% url 'home' %}" class="btn btn-primary w-100">
-        Voltar para a página inicial
-      </a>
+      <p>Redirecionando...</p>
     </div>
-
+    <script>
+      setTimeout(function () {
+        window.location.href = "{% url 'index' %}";
+      }, 3000);
+    </script>
     <script src="{% static 'core/js/bootstrap.bundle.min.js' %}"></script>
   </body>
 </html>

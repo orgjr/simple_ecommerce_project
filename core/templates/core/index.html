@@ -1,13 +1,11 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="pt-br">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Loja</title>
     <link rel="stylesheet" href="{% static 'core/css/bootstrap.min.css' %}" />
-    <link
-      rel="stylesheet"
-      href="{% static 'core/css/bootstrap.rtl.min.css' %}"
-    />
-    <title>Document</title>
   </head>
   <body
     style="
@@ -18,33 +16,70 @@
       overflow-y: auto;
     "
   >
-    <div class="top-bar" style="display: flex; justify-content: space-between">
-      <h2 style="padding: 10px">my hello...</h2>
-      <a
-        style="padding: 10px 0 10px 10px; margin-left: auto"
-        href="{% url 'login' %}"
-        id="login-icon-ok"
-        >entrar
-      </a>
-      <form action="{% url 'logout' %}" method="post">
-        {% csrf_token %}
-        <button type="submit" class="btn-logout-style">Sair</button>
-      </form>
-      <a
-        style="padding: 10px 0 10px 10px"
-        href="{% url 'cart_detail' %}"
-        id="cart-icon-ok"
-        >carrinho:
-      </a>
-      <span style="padding: 10px 30px 10px 5px" href="#" id="cart-icon">0</span>
-    </div>
+    <!-- Navbar Bootstrap -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'index' %}">Loja</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Alternar navegação"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            {% if user.is_authenticated %}
+            <li class="nav-item">
+              <a
+                href="#"
+                class="nav-link"
+                onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+              >
+                Sair
+              </a>
+              <form
+                id="logout-form"
+                action="{% url 'logout' %}"
+                method="post"
+                style="display: none"
+              >
+                {% csrf_token %}
+              </form>
+            </li>
+            {% endif %} {% if not user.is_authenticated %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'login' %}">Entrar</a>
+            </li>
+            {% endif %}
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% if user.is_authenticated %}{% url 'user_cart' %}{% else %}{% url 'cart' %}{% endif %}"
+              >
+                Carrinho
+                <span class="badge bg-primary" id="cart-icon">
+                  {{ user_cart_itens }}
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Cards de produtos -->
     <div
       style="
         display: flex;
         max-width: 90vw;
         flex-wrap: wrap;
         justify-content: center;
-        margin: auto;
+        margin: 50px auto;
       "
     >
       {% for prod in product %}
@@ -58,18 +93,16 @@
           <h5 class="card-title">{{ prod.name }}</h5>
           <p class="card-text">
             {{ prod.description }} <br />
-            <strong>Preço: </strong> {{ prod.price }}
+            <strong>Preço: </strong> {{ prod.price|floatformat:2 }}
           </p>
-          <a
-            class="btn btn-primary addcart"
-            data-product-id="{{ prod.id }}"
-            id="addcart"
-            >Adicione no carrinho</a
-          >
+          <a class="btn btn-primary addcart" data-product-id="{{ prod.id }}">
+            Adicionar ao carrinho
+          </a>
         </div>
       </div>
       {% endfor %}
     </div>
+
     <script src="{% static 'core/js/cart.integration.js' %}"></script>
     <script src="{% static 'core/js/bootstrap.bundle.min.js' %}"></script>
   </body>

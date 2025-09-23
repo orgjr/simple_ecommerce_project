@@ -2,18 +2,42 @@ from django.shortcuts import render, redirect
 from .models import Cart, CartItem, Product
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login as auth_login
+from django.db.models import Sum
+from django.http import JsonResponse
 
-# Create your views here.
 def index(request):
+    user = request.user
     my_prod = Product.objects.all()
+    cart_itens = CartItem.objects.aggregate(total=Sum('quantity'))['total'] or 0
+
+    if request.user.is_authenticated:
+        # Carrinho do usuário logado
+        user_cart, _ = Cart.objects.get_or_create(customer=request.user)
+    else:
+        # Carrinho de visitante via session_key
+        if not request.session.session_key:
+            request.session.create()
+        user_cart, _ = Cart.objects.get_or_create(session_key=request.session.session_key)
+
+    user_cart_total = user_cart.total_items()
+
     return render(request, 'core/index.html', {
-        'product': my_prod
+        'user': user,
+        'product': my_prod,
+        'cart_itens': cart_itens,
+        'user_cart_itens': user_cart_total
     })
 
 
-def add_to_cart(request, product_id): 
+def add_to_cart(request, product_id):
     product = Product.objects.get(id=product_id)
-    cart, created = Cart.objects.get_or_create(customer=request.user)
+
+    if request.user.is_authenticated:
+        cart, _ = Cart.objects.get_or_create(customer=request.user)
+    else:
+        if not request.session.session_key:
+            request.session.create()
+        cart, _ = Cart.objects.get_or_create(session_key=request.session.session_key)
 
     cart_item, created = CartItem.objects.get_or_create(cart=cart, product=product)
 
@@ -36,6 +60,26 @@ def login(request):
         if form.is_valid():
             user = form.get_user()
             auth_login(request, user)
+
+            # Opcional: mesclar carrinho da sessão com carrinho do usuário logado
+            if request.session.session_key:
+                try:
+                    session_cart = Cart.objects.get(session_key=request.session.session_key)
+                    user_cart, _ = Cart.objects.get_or_create(customer=user)
+                    for item in session_cart.cartitem_set.all():
+                        user_item, created = CartItem.objects.get_or_create(
+                            cart=user_cart, product=item.product
+                        )
+                        if not created:
+                            user_item.quantity += item.quantity
+                            user_item.save()
+                        else:
+                            user_item.quantity = item.quantity
+                            user_item.save()
+                    session_cart.delete()
+                except Cart.DoesNotExist:
+                    pass
+
             return redirect('index')
     else: 
         form = AuthenticationForm()
@@ -43,19 +87,39 @@ def login(request):
     return render(request, 'core/login.html', {'form': form})
 
 
-def cart(request): 
-    return render(request, 'core/cart.html')
+def cart(request):
+    if request.user.is_authenticated:
+        cart, _ = Cart.objects.get_or_create(customer=request.user)
+    else:
+        if not request.session.session_key:
+            request.session.create()
+        cart, _ = Cart.objects.get_or_create(session_key=request.session.session_key)
 
-
-
-def cart_detail(request):
-    cart, created = Cart.objects.get_or_create(customer=request.user)
     items = cart.cartitem_set.select_related("product")
-    return render(request, "core/cart_detail.html", {
+    return render(request, "core/cart.html", {
         "cart": cart,
         "items": items,
     })
-    
-    
+
+def user_cart(request):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    cart, _ = Cart.objects.get_or_create(customer=request.user)
+    items = cart.cartitem_set.select_related("product")
+    return render(request, "core/cart.html", {
+        "cart": cart,
+        "items": items,
+    })
+
+
 def password_reset(request): 
     return render(request, 'core/password_reset.html')
+
+
+def logout(request): 
+    return render(request, 'core/logout.html')
+
+
+def menu(request):
+    return render(request, 'core/menu_bar.html')

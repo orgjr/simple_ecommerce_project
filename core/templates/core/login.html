@@ -8,11 +8,8 @@
     <link rel="stylesheet" href="{% static 'core/css/bootstrap.min.css' %}" />
     <style>
       body {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
         background-color: #f8f9fa;
+        margin: 0;
       }
       .login-card {
         width: 100%;
@@ -21,33 +18,73 @@
         border-radius: 10px;
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         background-color: #fff;
+        margin: auto; /* centraliza horizontalmente */
       }
     </style>
   </head>
   <body>
-    <div class="login-card">
-      <h3 class="text-center mb-4">Login</h3>
-
-      {% if form.errors %}
-      <div class="alert alert-danger">Usuário ou senha incorretos.</div>
-      {% endif %}
-
-      <form method="POST" action="{% url 'login' %}">
-        {% csrf_token %}
-        <div class="mb-3">
-          <label for="id_username" class="form-label">Usuário</label>
-          {{ form.username|add_class:"form-control" }}
+    <!-- Navbar fixa no topo -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'index' %}">Loja</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Alternar navegação"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% if user.is_authenticated %}{% url 'user_cart' %}{% else %}{% url 'cart' %}{% endif %}"
+              >
+                Carrinho
+                <span class="badge bg-primary" id="cart-icon">
+                  {{ user_cart_itens }}
+                </span>
+              </a>
+            </li>
+          </ul>
         </div>
-        <div class="mb-3">
-          <label for="id_password" class="form-label">Senha</label>
-          {{ form.password|add_class:"form-control" }}
-        </div>
-        <button type="submit" class="btn btn-primary w-100">Entrar</button>
-      </form>
+      </div>
+    </nav>
 
-      <p class="text-center mt-3">
-        <a href="{% url 'password_reset' %}">Esqueceu a senha?</a>
-      </p>
+    <!-- Card de login centralizado -->
+    <div
+      class="d-flex justify-content-center align-items-center"
+      style="min-height: calc(100vh - 70px)"
+    >
+      <div class="login-card">
+        <h3 class="text-center mb-4">Login</h3>
+
+        {% if form.errors %}
+        <div class="alert alert-danger">Usuário ou senha incorretos.</div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="id_username" class="form-label">Usuário</label>
+            {{ form.username|add_class:"form-control" }}
+          </div>
+          <div class="mb-3">
+            <label for="id_password" class="form-label">Senha</label>
+            {{ form.password|add_class:"form-control" }}
+          </div>
+          <button type="submit" class="btn btn-dark w-100">Entrar</button>
+        </form>
+
+        <p class="text-center mt-3">
+          <a href="{% url 'password_reset' %}">Esqueceu a senha?</a>
+        </p>
+      </div>
     </div>
 
     <script src="{% static 'core/js/bootstrap.bundle.min.js' %}"></script>
