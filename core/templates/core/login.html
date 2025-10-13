@@ -47,7 +47,7 @@
               >
                 Carrinho
                 <span class="badge bg-primary" id="cart-icon">
-                  {{ user_cart_itens }}
+                  {{ user_cart_items }}
                 </span>
               </a>
             </li>
@@ -65,7 +65,7 @@
         <h3 class="text-center mb-4">Login</h3>
 
         {% if form.errors %}
-        <div class="alert alert-danger">Usuário ou senha incorretos.</div>
+          <div class="alert alert-danger">Usuário ou senha incorretos.</div>
         {% endif %}
 
         <form method="POST" action="{% url 'login' %}">

@@ -9,12 +9,12 @@
   </head>
   <body
     style="
-      max-width: 100vw;
-      height: auto;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-    "
+           max-width: 100vw;
+           height: auto;
+           display: flex;
+           flex-direction: column;
+           overflow-y: auto;
+          "
   >
     <!-- Navbar Bootstrap -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
@@ -34,27 +34,27 @@
         <div class="collapse navbar-collapse" id="navbarNav">
           <ul class="navbar-nav ms-auto">
             {% if user.is_authenticated %}
-            <li class="nav-item">
-              <a
-                href="#"
-                class="nav-link"
-                onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
-              >
-                Sair
-              </a>
-              <form
-                id="logout-form"
-                action="{% url 'logout' %}"
-                method="post"
-                style="display: none"
-              >
-                {% csrf_token %}
-              </form>
-            </li>
+              <li class="nav-item">
+                <a
+                  href="#"
+                  class="nav-link"
+                  onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+                >
+                  Sair
+                </a>
+                <form
+                  id="logout-form"
+                  action="{% url 'logout' %}"
+                  method="post"
+                  style="display: none"
+                >
+                  {% csrf_token %}
+                </form>
+              </li>
             {% endif %} {% if not user.is_authenticated %}
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'login' %}">Entrar</a>
-            </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'login' %}">Entrar</a>
+              </li>
             {% endif %}
             <li class="nav-item">
               <a
@@ -63,7 +63,7 @@
               >
                 Carrinho
                 <span class="badge bg-primary" id="cart-icon">
-                  {{ user_cart_itens }}
+                  {{ user_cart_items }}
                 </span>
               </a>
             </li>
@@ -75,31 +75,31 @@
     <!-- Cards de produtos -->
     <div
       style="
-        display: flex;
-        max-width: 90vw;
-        flex-wrap: wrap;
-        justify-content: center;
-        margin: 50px auto;
-      "
+             display: flex;
+             max-width: 90vw;
+             flex-wrap: wrap;
+             justify-content: center;
+             margin: 50px auto;
+            "
     >
       {% for prod in product %}
-      <div class="card" style="width: 18vw; margin: 20px">
-        <img
-          src="{% static 'core/images/cart_forbidden.png' %}"
-          class="card-img-top"
-          alt="no image"
-        />
-        <div class="card-body">
-          <h5 class="card-title">{{ prod.name }}</h5>
-          <p class="card-text">
-            {{ prod.description }} <br />
-            <strong>Preço: </strong> {{ prod.price|floatformat:2 }}
-          </p>
-          <a class="btn btn-primary addcart" data-product-id="{{ prod.id }}">
-            Adicionar ao carrinho
-          </a>
+        <div class="card" style="width: 18vw; margin: 20px">
+          <img
+            src="{% static 'core/images/cart_forbidden.png' %}"
+            class="card-img-top"
+            alt="no image"
+          />
+          <div class="card-body">
+            <h5 class="card-title">{{ prod.name }}</h5>
+            <p class="card-text">
+              {{ prod.description }} <br />
+              <strong>Preço: </strong> {{ prod.price|floatformat:2 }}
+            </p>
+            <a class="btn btn-primary addcart" data-product-id="{{ prod.id }}">
+              Adicionar ao carrinho
+            </a>
+          </div>
         </div>
-      </div>
       {% endfor %}
     </div>
 
