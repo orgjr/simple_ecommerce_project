@@ -13,7 +13,6 @@ __pycache__/
 *.log
 *.pot
 *.pyc
-media/
 staticfiles/
 
 # Virtual environment

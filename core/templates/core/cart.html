@@ -4,19 +4,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Loja</title>
+    <title>Carrinho - Loja</title>
     <link rel="stylesheet" href="{% static 'core/css/bootstrap.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}" />
   </head>
-  <body
-    class="bg-light"
-    style="
-           max-width: 100vw;
-           height: auto;
-           display: flex;
-           flex-direction: column;
-           overflow-y: auto;
-          "
-  >
+  <body class="cart-container">
     <!-- Navbar padronizada -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
       <div class="container-fluid">
@@ -54,14 +46,14 @@
               </li>
             {% else %}
               <li class="nav-item">
-                <a class="nav-link" href="{% url 'login' %}">Entrar</a>
+                <a class="nav-link" href="{% url 'login' %}?next={{ request.path }}">Entrar</a>
               </li>
             {% endif %}
             <li class="nav-item">
               <a class="nav-link" href="#">
                 Carrinho
                 <span class="badge bg-primary" id="cart-icon">
-                  {{ user_cart_total }}
+                  {{ cart_total }}
                 </span>
               </a>
             </li>

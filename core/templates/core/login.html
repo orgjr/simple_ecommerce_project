@@ -6,21 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Login</title>
     <link rel="stylesheet" href="{% static 'core/css/bootstrap.min.css' %}" />
-    <style>
-      body {
-        background-color: #f8f9fa;
-        margin: 0;
-      }
-      .login-card {
-        width: 100%;
-        max-width: 400px;
-        padding: 30px;
-        border-radius: 10px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        background-color: #fff;
-        margin: auto; /* centraliza horizontalmente */
-      }
-    </style>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}" />
   </head>
   <body>
     <!-- Navbar fixa no topo -->
@@ -47,7 +33,7 @@
               >
                 Carrinho
                 <span class="badge bg-primary" id="cart-icon">
-                  {{ user_cart_items }}
+                  {{ cart_total }}
                 </span>
               </a>
             </li>
@@ -57,10 +43,7 @@
     </nav>
 
     <!-- Card de login centralizado -->
-    <div
-      class="d-flex justify-content-center align-items-center"
-      style="min-height: calc(100vh - 70px)"
-    >
+    <div class="d-flex justify-content-center align-items-center login-container">
       <div class="login-card">
         <h3 class="text-center mb-4">Login</h3>
 
@@ -70,6 +53,9 @@
 
         <form method="POST" action="{% url 'login' %}">
           {% csrf_token %}
+          {% if request.GET.next %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+          {% endif %}
           <div class="mb-3">
             <label for="id_username" class="form-label">Usuário</label>
             {{ form.username|add_class:"form-control" }}

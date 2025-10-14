@@ -7,7 +7,7 @@ from .models import Customer, Product
 
 
 @admin.register(Customer)
-class Customer(UserAdmin):
+class CustomerAdmin(UserAdmin):
     list_display = ("username", "email", "first_name", "last_name", "department")
     search_fields = ("username", "email", "first_name", "last_name", "department")
     fieldsets = (
@@ -17,6 +17,6 @@ class Customer(UserAdmin):
 
 
 @admin.register(Product)
-class Product(admin.ModelAdmin):
-    list_display = ("name", "description", "price")
-    search_fields = ("name", "description", "price")
+class ProductAdmin(admin.ModelAdmin):
+    list_display = ("name", "image", "description", "price")
+    search_fields = ("name", "image", "description", "price")
