@@ -15,6 +15,19 @@ __pycache__/
 *.pyc
 staticfiles/
 
+# Caches de ferramentas
+.mypy_cache/
+.ruff_cache/
+
+# Build
+build/
+dist/
+
+# SQLite (artefatos de runtime, mantendo db.sqlite3 versionado)
+db.sqlite3-journal
+db.sqlite3-wal
+db.sqlite3-shm
+
 # Virtual environment
 venv/
 ENV/
@@ -23,19 +36,20 @@ env/
 
 # IDEs / Editors
 .idea/
+.vscode/
 *.swp
 *.swo
 
 # System files
 .DS_Store
 Thumbs.db
+.directory
 
 # Node / Bootstrap
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-package-lock.json
 
 # Coverage / Testing
 .coverage
@@ -46,3 +60,4 @@ htmlcov/
 # Env vars
 *.env
 .env.*
+!.env.example

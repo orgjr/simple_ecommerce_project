@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pagamento - Loja</title>
+    <link rel="stylesheet" href="{% static 'core/css/bootstrap.min.css' %}" />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'product:index' %}">Loja</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Alternar navegação"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            {% if user.is_authenticated %}
+              <li class="nav-item">
+                <a
+                  href="#"
+                  class="nav-link"
+                  onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+                >
+                  Sair
+                </a>
+                <form
+                  id="logout-form"
+                  action="{% url 'customer:logout' %}"
+                  method="post"
+                  class="d-none"
+                >
+                  {% csrf_token %}
+                </form>
+              </li>
+            {% else %}
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'customer:login' %}?next={{ request.path }}">Entrar</a>
+              </li>
+            {% endif %}
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% if user.is_authenticated %}{% url 'cart:user_detail' %}{% else %}{% url 'cart:detail' %}{% endif %}"
+              >
+                Carrinho
+                <span class="badge bg-primary" id="cart-icon">
+                  {{ cart_total }}
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <h2 class="mb-4">Finalizar Pagamento</h2>
+
+          <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-dark text-white">
+              <h5 class="mb-0">Resumo do Pedido</h5>
+            </div>
+            <div class="card-body">
+              {% if items %}
+                <ul class="list-group list-group-flush mb-3">
+                  {% for item in items %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                      <div>
+                        <strong>{{ item.product.name }}</strong>
+                        <br />
+                        <small class="text-muted">Quantidade: {{ item.quantity }}</small>
+                      </div>
+                      <span class="text-primary">
+                        R$ {{ item.item_total_price|floatformat:2 }}
+                      </span>
+                    </li>
+                  {% endfor %}
+                </ul>
+                <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                  <h4 class="mb-0">Total:</h4>
+                  <h4 class="mb-0 text-success">R$ {{ cart.total_price|floatformat:2 }}</h4>
+                </div>
+              {% else %}
+                <div class="alert alert-warning">Seu carrinho está vazio.</div>
+                <a href="{% url 'product:index' %}" class="btn btn-primary">Voltar para a loja</a>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if items %}
+            <div class="card shadow-sm">
+              <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Escolha a Forma de Pagamento</h5>
+              </div>
+              <div class="card-body">
+                <form method="POST" action="{% url 'order:payment' %}">
+                  {% csrf_token %}
+
+                  <input
+                    class="btn-check"
+                    type="radio"
+                    name="payment_method"
+                    id="pix"
+                    value="pix"
+                    autocomplete="off"
+                    required
+                  />
+                  <label class="btn btn-outline-primary w-100 text-start p-3 mb-3 rounded" for="pix">
+                    <span class="d-block fs-5 fw-bold mb-1">PIX</span>
+                    <span class="d-block small">Pagamento instantâneo e seguro</span>
+                  </label>
+
+                  <input
+                    class="btn-check"
+                    type="radio"
+                    name="payment_method"
+                    id="credit_card"
+                    value="credit_card"
+                    autocomplete="off"
+                    required
+                  />
+                  <label class="btn btn-outline-primary w-100 text-start p-3 mb-3 rounded" for="credit_card">
+                    <span class="d-block fs-5 fw-bold mb-1">Cartão de Crédito</span>
+                    <span class="d-block small">Parcelamento em até 12x sem juros</span>
+                  </label>
+
+                  <input
+                    class="btn-check"
+                    type="radio"
+                    name="payment_method"
+                    id="boleto"
+                    value="boleto"
+                    autocomplete="off"
+                    required
+                  />
+                  <label class="btn btn-outline-primary w-100 text-start p-3 mb-3 rounded" for="boleto">
+                    <span class="d-block fs-5 fw-bold mb-1">Boleto Bancário</span>
+                    <span class="d-block small">Vencimento em 3 dias úteis</span>
+                  </label>
+
+                  <div class="d-flex gap-3 mt-4">
+                    <a
+                      href="{% if user.is_authenticated %}{% url 'cart:user_detail' %}{% else %}{% url 'cart:detail' %}{% endif %}"
+                      class="btn btn-secondary w-50"
+                    >
+                      Voltar ao Carrinho
+                    </a>
+                    <button type="submit" class="btn btn-success w-50">
+                      Confirmar Pagamento
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </main>
+
+    <script src="{% static 'core/js/bootstrap.bundle.min.js' %}"></script>
+  </body>
+</html>

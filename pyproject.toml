@@ -17,6 +17,15 @@ extend-exclude = '''
 [tool.ruff]
 line-length = 88
 target-version = "py310"
+extend-exclude = [
+  "migrations",
+  "venv",
+  ".venv",
+  "build",
+  "dist",
+  "staticfiles",
+  "media",
+]
 
 [tool.ruff.lint]
 select = [
@@ -29,18 +38,56 @@ select = [
   "TID", # flake8-tidy-imports
   "UP",  # pyupgrade
   "DJ",  # flake8-django (checagens específicas do Django)
-  "RUF"  # Ruff-specific rules
+  "RUF", # Ruff-specific rules
+  "ANN"  # flake8-annotations (tipagem)
 ]
 ignore = [
-  "E501"  # Line too long (Black cuida disso)
+  "E501",  # Line too long (Ruff format cuida disso)
+  "ANN401" # Django exige Any em assinaturas como save(*args, **kwargs)
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["ty_p"]
+known-first-party = [
+  "cart",
+  "core",
+  "customer",
+  "my_ecommerce",
+  "order",
+  "product",
+  "stock",
+  "tests",
+]
 combine-as-imports = true
 force-sort-within-sections = true
 
 [tool.ruff.lint.per-file-ignores]
 "**/migrations/*.py" = ["E501", "F401"]
-"manage.py" = ["E501"]
-"core/settings.py" = ["F401"]  # imports não usados em settings
+"manage.py" = ["E501", "ANN"]
+"my_ecommerce/settings/*.py" = ["F403", "F405"]
+"tests/**" = ["ANN"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.ty.environment]
+python = "./venv"
+python-version = "3.10"
+
+[tool.ty.src]
+include = [
+  "cart",
+  "core",
+  "customer",
+  "my_ecommerce",
+  "order",
+  "product",
+  "stock",
+]
+exclude = ["**/migrations"]
+
+[tool.ty.rules]
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "warn"
+unsound-return = "error"

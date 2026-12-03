@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Loja</title>
+    <link rel="stylesheet" href="{% static 'core/css/bootstrap.min.css' %}" />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'product:index' %}">Loja</a>
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+                aria-controls="navbarNav"
+                aria-expanded="false"
+                aria-label="Alternar navegação">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            {% if user.is_authenticated %}
+              <li class="nav-item">
+                <a href="#"
+                   class="nav-link"
+                   onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Sair</a>
+                <form id="logout-form" action="{% url 'customer:logout' %}" method="post">
+                  {% csrf_token %}
+                </form>
+              </li>
+            {% else %}
+              <li class="nav-item">
+                <a class="nav-link"
+                   href="{% url 'customer:login' %}?next={{ request.path }}">Entrar</a>
+              </li>
+            {% endif %}
+            <li class="nav-item">
+              <a class="nav-link"
+                 href="{% if user.is_authenticated %}{% url 'cart:user_detail' %}{% else %}{% url 'cart:detail' %}{% endif %}">
+                Carrinho
+                <span class="badge bg-primary" id="cart-icon">{{ cart_total }}</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-5">
+      <div class="row g-4">
+        {% for prod in products %}
+          <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <div class="card h-100 shadow-sm">
+              <div class="ratio ratio-4x3">
+                {% if prod.image %}
+                  <img src="{{ prod.image.url }}"
+                       class="card-img-top w-100 h-100 object-fit-cover"
+                       alt="{{ prod.name }}" />
+                {% else %}
+                  <img src="{% static 'core/images/cart_forbidden.png' %}"
+                       class="card-img-top w-100 h-100 object-fit-cover"
+                       alt="Sem imagem" />
+                {% endif %}
+              </div>
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ prod.name }}</h5>
+                <p class="card-text">{{ prod.description }}</p>
+                <p class="mb-3">
+                  <strong>Preço: </strong>R$ {{ prod.price|floatformat:2 }}
+                </p>
+                <a class="btn btn-primary mt-auto addcart"
+                   data-product-id="{{ prod.id }}">Adicionar ao carrinho</a>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12">
+            <div class="alert alert-info mb-0">Nenhum produto disponível.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </main>
+
+    <script src="{% static 'core/js/cart.integration.js' %}"></script>
+    <script src="{% static 'core/js/bootstrap.bundle.min.js' %}"></script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Logout</title>
+    <link rel="stylesheet" href="{% static 'core/css/bootstrap.min.css' %}" />
+  </head>
+  <body class="bg-light">
+    <div class="container d-flex justify-content-center align-items-center min-vh-100">
+      <div class="row justify-content-center w-100">
+        <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+          <div class="card shadow-sm text-center">
+            <div class="card-body p-4">
+              <h3 class="mb-3">Até logo! 👋</h3>
+              <p class="mb-4">Você saiu da sua conta com sucesso.</p>
+              <p class="text-muted mb-0">Redirecionando...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      setTimeout(function () {
+        window.location.href = "{% url 'product:index' %}";
+      }, 3000);
+    </script>
+    <script src="{% static 'core/js/bootstrap.bundle.min.js' %}"></script>
+  </body>
+</html>
